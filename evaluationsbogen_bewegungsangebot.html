@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluation Bewegungsangebot – das Boot</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1D9E75;
+    --green-dark: #0F6E56;
+    --green-light: #E1F5EE;
+    --green-border: #5DCAA5;
+    --text: #1a1a1a;
+    --text-sec: #555;
+    --border: #ddd;
+    --bg: #f9f9f9;
+    --white: #fff;
+    --radius: 10px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--green-dark);
+    background: var(--green-light);
+    border: 1px solid var(--green-border);
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .header p {
+    font-size: 14px;
+    color: var(--text-sec);
+    line-height: 1.6;
+  }
+
+  /* Sections */
+  .section {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--green-dark);
+    margin-bottom: 1.25rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--green-light);
+  }
+
+  /* Question */
+  .q { margin-bottom: 1.5rem; }
+  .q:last-child { margin-bottom: 0; }
+  .q-label {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+    line-height: 1.5;
+  }
+  .q-hint {
+    font-size: 13px;
+    color: var(--text-sec);
+    margin-bottom: 10px;
+  }
+  .q-sub {
+    font-size: 12px;
+    color: var(--text-sec);
+    margin-top: 6px;
+  }
+
+  /* Options */
+  .opts { display: flex; flex-direction: column; gap: 6px; }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--bg);
+    transition: border-color .15s, background .15s;
+    user-select: none;
+  }
+  .opt:hover { border-color: var(--green); background: #f0fbf7; }
+  .opt input { accent-color: var(--green); width: 16px; height: 16px; flex-shrink: 0; cursor: pointer; }
+  .opt span { font-size: 14px; color: var(--text); }
+  .opt.checked { border-color: var(--green); background: var(--green-light); }
+  .opt.checked span { color: var(--green-dark); font-weight: 500; }
+
+  /* Stars */
+  .stars { display: flex; gap: 6px; align-items: center; }
+  .star-btn {
+    background: none; border: none; cursor: pointer;
+    font-size: 28px; color: #ddd; padding: 2px;
+    transition: color .1s; line-height: 1;
+  }
+  .star-btn.active { color: #f5a623; }
+  .star-label { font-size: 13px; color: var(--text-sec); margin-left: 8px; }
+
+  /* Scale */
+  .scale-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .scale-end { font-size: 12px; color: var(--text-sec); }
+  .scale-btns { display: flex; gap: 5px; }
+  .scale-btn {
+    width: 38px; height: 38px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    transition: all .15s;
+  }
+  .scale-btn:hover { border-color: var(--green); background: #f0fbf7; }
+  .scale-btn.active { background: var(--green); border-color: var(--green-dark); color: #fff; }
+
+  /* Textarea */
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--bg);
+    resize: vertical;
+    min-height: 90px;
+    transition: border-color .15s;
+  }
+  textarea:focus { outline: none; border-color: var(--green); background: var(--white); }
+  textarea::placeholder { color: #aaa; }
+
+  /* Consent */
+  .consent {
+    font-size: 13px;
+    color: var(--text-sec);
+    line-height: 1.6;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--white);
+    margin-bottom: 1.25rem;
+  }
+
+  /* Submit */
+  .submit-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: background .15s;
+    letter-spacing: .01em;
+  }
+  .submit-btn:hover { background: var(--green-dark); }
+  .submit-btn:disabled { background: #aaa; cursor: not-allowed; }
+
+  /* Success */
+  .success {
+    display: none;
+    text-align: center;
+    padding: 3rem 2rem;
+    background: var(--white);
+    border: 1px solid var(--green-border);
+    border-radius: var(--radius);
+  }
+  .success-icon { font-size: 48px; margin-bottom: 1rem; }
+  .success h2 { font-size: 22px; font-weight: 600; color: var(--green-dark); margin-bottom: 8px; }
+  .success p { font-size: 15px; color: var(--text-sec); }
+
+  /* Error */
+  .form-error {
+    display: none;
+    padding: 12px 14px;
+    background: #fff0f0;
+    border: 1px solid #ffaaaa;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #c0392b;
+    margin-bottom: 1rem;
+  }
+
+  @media (max-width: 480px) {
+    .header h1 { font-size: 20px; }
+    .scale-btns { gap: 3px; }
+    .scale-btn { width: 34px; height: 34px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="badge">das Boot Wismar e.V.</div>
+    <h1>Evaluation Bewegungsangebot</h1>
+    <p>Deine Meinung hilft uns, das Angebot weiterzuentwickeln. Die Teilnahme ist freiwillig und anonym – es dauert ca. 3 Minuten.</p>
+  </div>
+
+  <div class="form-error" id="formError">
+    Beim Senden ist ein Fehler aufgetreten. Bitte versuche es erneut.
+  </div>
+
+  <form id="evalForm">
+
+    <!-- ALLGEMEINES -->
+    <div class="section">
+      <div class="section-title">Allgemeines</div>
+
+      <div class="q">
+        <div class="q-label">Über welchen Bereich bist du zu uns gekommen?</div>
+        <div class="q-hint">Mehrfachauswahl möglich</div>
+        <div class="opts" id="bereich">
+          <label class="opt"><input type="checkbox" name="bereich" value="ABW – Ambulant Betreutes Wohnen"><span>ABW – Ambulant Betreutes Wohnen</span></label>
+          <label class="opt"><input type="checkbox" name="bereich" value="Tagesstätte"><span>Tagesstätte</span></label>
+          <label class="opt"><input type="checkbox" name="bereich" value="Wohnanlage"><span>Wohnanlage</span></label>
+          <label class="opt"><input type="checkbox" name="bereich" value="Als Fachkraft"><span>Als Fachkraft</span></label>
+        </div>
+      </div>
+
+      <div class="q">
+        <div class="q-label">Wie oft hast du insgesamt teilgenommen?</div>
+        <div class="opts" id="freq">
+          <label class="opt"><input type="radio" name="haeufigkeit" value="1 Mal"><span>1 Mal</span></label>
+          <label class="opt"><input type="radio" name="haeufigkeit" value="2–3 Mal"><span>2–3 Mal</span></label>
+          <label class="opt"><input type="radio" name="haeufigkeit" value="4–5 Mal"><span>4–5 Mal</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPASS & WOHLBEFINDEN -->
+    <div class="section">
+      <div class="section-title">Spaß & Wohlbefinden</div>
+
+      <div class="q">
+        <div class="q-label">Wie viel Spaß hat dir das Angebot insgesamt gemacht?</div>
+        <div class="stars" id="stars-spass">
+          <button type="button" class="star-btn" onclick="setStar('spass',1)">★</button>
+          <button type="button" class="star-btn" onclick="setStar('spass',2)">★</button>
+          <button type="button" class="star-btn" onclick="setStar('spass',3)">★</button>
+          <button type="button" class="star-btn" onclick="setStar('spass',4)">★</button>
+          <button type="button" class="star-btn" onclick="setStar('spass',5)">★</button>
+          <span class="star-label" id="label-spass"></span>
+        </div>
+        <input type="hidden" name="spass_sterne" id="val-spass">
+      </div>
+
+      <div class="q">
+        <div class="q-label">Wie hast du dich nach den Einheiten im Vergleich zu vorher gefühlt?</div>
+        <div class="opts" id="mood">
+          <label class="opt"><input type="radio" name="stimmung" value="Deutlich besser"><span>Deutlich besser 😊</span></label>
+          <label class="opt"><input type="radio" name="stimmung" value="Etwas besser"><span>Etwas besser</span></label>
+          <label class="opt"><input type="radio" name="stimmung" value="Ungefähr gleich"><span>Ungefähr gleich</span></label>
+          <label class="opt"><input type="radio" name="stimmung" value="Eher schlechter"><span>Eher schlechter</span></label>
+        </div>
+      </div>
+
+      <div class="q">
+        <div class="q-label">Hattest du das Gefühl, dich im eigenen Tempo bewegen zu können?</div>
+        <div class="opts" id="tempo">
+          <label class="opt"><input type="radio" name="tempo" value="Ja, vollständig"><span>Ja, vollständig</span></label>
+          <label class="opt"><input type="radio" name="tempo" value="Größtenteils"><span>Größtenteils</span></label>
+          <label class="opt"><input type="radio" name="tempo" value="Eher nicht"><span>Eher nicht</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- GEMEINSCHAFT -->
+    <div class="section">
+      <div class="section-title">Gemeinschaft & Atmosphäre</div>
+
+      <div class="q">
+        <div class="q-label">Wie hast du die Atmosphäre in der Gruppe erlebt?</div>
+        <div class="stars" id="stars-atmo">
+          <button type="button" class="star-btn" onclick="setStar('atmo',1)">★</button>
+          <button type="button" class="star-btn" onclick="setStar('atmo',2)">★</button>
+          <button type="button" class="star-btn" onclick="setStar('atmo',3)">★</button>
+          <button type="button" class="star-btn" onclick="setStar('atmo',4)">★</button>
+          <button type="button" class="star-btn" onclick="setStar('atmo',5)">★</button>
+          <span class="star-label" id="label-atmo"></span>
+        </div>
+        <input type="hidden" name="atmosphaere_sterne" id="val-atmo">
+      </div>
+
+      <div class="q">
+        <div class="q-label">Hattest du das Gefühl, dich einbringen zu können (Wünsche, Ideen)?</div>
+        <div class="opts" id="einbringen">
+          <label class="opt"><input type="radio" name="einbringen" value="Ja"><span>Ja</span></label>
+          <label class="opt"><input type="radio" name="einbringen" value="Eher ja"><span>Eher ja</span></label>
+          <label class="opt"><input type="radio" name="einbringen" value="Eher nein"><span>Eher nein</span></label>
+          <label class="opt"><input type="radio" name="einbringen" value="Ich wollte es gar nicht"><span>Ich wollte es gar nicht</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- KÖRPER & BEWEGUNG -->
+    <div class="section">
+      <div class="section-title">Körper & Bewegung</div>
+
+      <div class="q">
+        <div class="q-label">Wie passend war die körperliche Anforderung für dich?</div>
+        <div class="scale-wrap">
+          <span class="scale-end">Zu leicht</span>
+          <div class="scale-btns" id="scale-anf">
+            <button type="button" class="scale-btn" onclick="setScale('anf',1)">1</button>
+            <button type="button" class="scale-btn" onclick="setScale('anf',2)">2</button>
+            <button type="button" class="scale-btn" onclick="setScale('anf',3)">3</button>
+            <button type="button" class="scale-btn" onclick="setScale('anf',4)">4</button>
+            <button type="button" class="scale-btn" onclick="setScale('anf',5)">5</button>
+          </div>
+          <span class="scale-end">Zu schwer</span>
+        </div>
+        <div class="q-sub">1 = viel zu leicht &nbsp;·&nbsp; 3 = genau richtig &nbsp;·&nbsp; 5 = viel zu anstrengend</div>
+        <input type="hidden" name="koerperliche_anforderung" id="val-anf">
+      </div>
+
+      <div class="q">
+        <div class="q-label">Welche Aktivitäten haben dir am besten gefallen?</div>
+        <div class="q-hint">Mehrfachauswahl möglich</div>
+        <div class="opts" id="aktivitaet">
+          <label class="opt"><input type="checkbox" name="aktivitaet" value="Warm-Up / Mobilisation"><span>Warm-Up / Mobilisation</span></label>
+          <label class="opt"><input type="checkbox" name="aktivitaet" value="Koordinationsspiele (Namensball, Life Kinetic)"><span>Koordinationsspiele (z. B. Namensball, Life Kinetic)</span></label>
+          <label class="opt"><input type="checkbox" name="aktivitaet" value="Teamspiele (Chuck the Chicken, Menschenkupp)"><span>Teamspiele (z. B. Chuck the Chicken, Menschenkupp)</span></label>
+          <label class="opt"><input type="checkbox" name="aktivitaet" value="Kooperationsaufgaben (Magic Stick)"><span>Kooperationsaufgaben (z. B. Magic Stick)</span></label>
+          <label class="opt"><input type="checkbox" name="aktivitaet" value="Stationen / Parkour"><span>Stationen / Parkour</span></label>
+          <label class="opt"><input type="checkbox" name="aktivitaet" value="Cool-Down & Feedbackrunde"><span>Cool-Down & Feedbackrunde</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- BETREUUNG -->
+    <div class="section">
+      <div class="section-title">Betreuung</div>
+      <div class="q">
+        <div class="q-label">Wie zufrieden warst du mit der Anleitung und Betreuung?</div>
+        <div class="stars" id="stars-betr">
+          <button type="button" class="star-btn" onclick="setStar('betr',1)">★</button>
+          <button type="button" class="star-btn" onclick="setStar('betr',2)">★</button>
+          <button type="button" class="star-btn" onclick="setStar('betr',3)">★</button>
+          <button type="button" class="star-btn" onclick="setStar('betr',4)">★</button>
+          <button type="button" class="star-btn" onclick="setStar('betr',5)">★</button>
+          <span class="star-label" id="label-betr"></span>
+        </div>
+        <input type="hidden" name="betreuung_sterne" id="val-betr">
+      </div>
+    </div>
+
+    <!-- GESAMTEINDRUCK -->
+    <div class="section">
+      <div class="section-title">Gesamteindruck & Wünsche</div>
+
+      <div class="q">
+        <div class="q-label">Wie wahrscheinlich ist es, dass du an einem solchen Angebot wieder teilnimmst?</div>
+        <div class="scale-wrap">
+          <span class="scale-end">Unwahrscheinlich</span>
+          <div class="scale-btns" id="scale-wieder">
+            <button type="button" class="scale-btn" onclick="setScale('wieder',1)">1</button>
+            <button type="button" class="scale-btn" onclick="setScale('wieder',2)">2</button>
+            <button type="button" class="scale-btn" onclick="setScale('wieder',3)">3</button>
+            <button type="button" class="scale-btn" onclick="setScale('wieder',4)">4</button>
+            <button type="button" class="scale-btn" onclick="setScale('wieder',5)">5</button>
+          </div>
+          <span class="scale-end">Sehr wahrscheinlich</span>
+        </div>
+        <input type="hidden" name="wiederteilnahme" id="val-wieder">
+      </div>
+
+      <div class="q">
+        <div class="q-label">Was würdest du dir für zukünftige Einheiten wünschen?</div>
+        <textarea name="wuensche" placeholder="z. B. andere Spiele, mehr Pausen, anderes Tempo …"></textarea>
+      </div>
+
+      <div class="q">
+        <div class="q-label">Möchtest du noch etwas mitteilen?</div>
+        <textarea name="sonstiges" placeholder="Anmerkungen, Kritik, Lob …"></textarea>
+      </div>
+    </div>
+
+    <div class="consent">
+      🔒 Dieser Bogen ist anonym. Es werden keine persönlichen Daten gespeichert. Die Antworten werden ausschließlich zur internen Weiterentwicklung des Angebots genutzt.
+    </div>
+
+    <button type="submit" class="submit-btn" id="submitBtn">Antworten absenden →</button>
+
+  </form>
+
+  <div class="success" id="successMsg">
+    <div class="success-icon">🎉</div>
+    <h2>Vielen Dank!</h2>
+    <p>Dein Feedback hilft uns, das Angebot noch besser zu machen.</p>
+  </div>
+
+</div>
+
+<script>
+  // Star ratings
+  const starLabels = {
+    spass: ['','Nicht so toll','Okay','Gut','Sehr gut','Toll!'],
+    atmo:  ['','Sehr angespannt','Eher angespannt','Neutral','Angenehm','Sehr angenehm'],
+    betr:  ['','Nicht gut','Okay','Gut','Sehr gut','Ausgezeichnet']
+  };
+
+  function setStar(id, n) {
+    document.querySelectorAll(`#stars-${id} .star-btn`).forEach((b, i) => {
+      b.classList.toggle('active', i < n);
+    });
+    document.getElementById(`label-${id}`).textContent = starLabels[id][n] || '';
+    document.getElementById(`val-${id}`).value = n + ' von 5 Sternen';
+  }
+
+  // Scale buttons
+  function setScale(id, n) {
+    document.querySelectorAll(`#scale-${id} .scale-btn`).forEach((b, i) => {
+      b.classList.toggle('active', i + 1 === n);
+    });
+    document.getElementById(`val-${id}`).value = n;
+  }
+
+  // Checkbox/radio styling
+  document.querySelectorAll('.opt input').forEach(inp => {
+    inp.addEventListener('change', function () {
+      const grp = this.closest('.opts');
+      if (this.type === 'radio') {
+        grp.querySelectorAll('.opt').forEach(o => o.classList.remove('checked'));
+      }
+      this.closest('.opt').classList.toggle('checked', this.checked);
+    });
+  });
+
+  // Form submit → Formspree
+  document.getElementById('evalForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Wird gesendet …';
+    document.getElementById('formError').style.display = 'none';
+
+    // Collect checkbox arrays
+    const data = new FormData(this);
+
+    // Merge multi-checkboxes into comma-separated strings
+    const bereich = [...document.querySelectorAll('input[name="bereich"]:checked')].map(i=>i.value).join(', ');
+    const aktivitaet = [...document.querySelectorAll('input[name="aktivitaet"]:checked')].map(i=>i.value).join(', ');
+
+    const payload = {};
+    for (const [key, val] of data.entries()) {
+      if (key !== 'bereich' && key !== 'aktivitaet') payload[key] = val;
+    }
+    payload['bereich'] = bereich || '(keine Angabe)';
+    payload['lieblingsaktivitaeten'] = aktivitaet || '(keine Angabe)';
+
+    try {
+      // ⚠️ HIER deine Formspree-ID eintragen (siehe Anleitung unten)
+      const FORMSPREE_ID = 'DEINE_FORMSPREE_ID';
+
+      const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        document.getElementById('evalForm').style.display = 'none';
+        document.getElementById('successMsg').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        throw new Error('Server error');
+      }
+    } catch {
+      document.getElementById('formError').style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Antworten absenden →';
+    }
+  });
+</script>
+</body>
+</html>
